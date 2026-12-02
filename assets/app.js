@@ -357,17 +357,27 @@
     })().catch(error=>{collectionCache.delete(slug);throw error;}));
     return collectionCache.get(slug);
   }
-  const softProduct = product => /softer[ -]?side|pigment|lavender|sky blue|bubblegum|sage|bay printed|beige/i.test(product.name||'');
+  const softProduct = product => /softer[ -]?side|pigment|lavender|sky blue|bubblegum|sage|bay printed|beige|mint|light pink|pale pink/i.test(product.name||'');
   async function collectionProducts(kind) {
     const minimal=cfg.minimalCollectionSlug||'ysmf-minimal';
     const midnight=cfg.midnightLuxeCollectionSlug||'ysmf-midnight-luxe-winter-2026';
+    const softSlug=cfg.softerSideCollectionSlug||'ysmf-softer-side';
     if(kind==='clothing') {
-      const lists=await Promise.all([fetchCollection(minimal),fetchCollection(midnight)]);
-      return [...new Map(lists.flatMap((x,i)=>x.results.map(p=>({...p,_collection:i===0?'minimal':'midnight'}))).map(p=>[p.id||p.slug,p])).values()];
+      const lists=await Promise.all([fetchCollection(minimal),fetchCollection(midnight),fetchCollection(softSlug)]);
+      const labels=['minimal','midnight','soft'];
+      const seen=new Map();
+      lists.forEach((x,i)=>x.results.forEach(pr=>{const k=pr.id||pr.slug;if(!seen.has(k))seen.set(k,{...pr,_collection:labels[i]});}));
+      return [...seen.values()];
     }
-    const slug=({minimal,soft:minimal,midnight,signature:cfg.signatureCollectionSlug})[kind]||kind;
+    if(kind==='soft') {
+      const lists=await Promise.all([fetchCollection(minimal),fetchCollection(softSlug)]);
+      const seen=new Map();
+      lists.flatMap(x=>x.results).forEach(pr=>{const k=pr.id||pr.slug;if(!seen.has(k))seen.set(k,pr);});
+      return [...seen.values()].filter(softProduct);
+    }
+    const slug=({minimal,midnight,signature:cfg.signatureCollectionSlug})[kind]||kind;
     const data=await fetchCollection(slug);
-    return kind==='soft'?data.results.filter(softProduct):data.results;
+    return data.results;
   }
   function category(name='') {
     const n=name.toLowerCase();
