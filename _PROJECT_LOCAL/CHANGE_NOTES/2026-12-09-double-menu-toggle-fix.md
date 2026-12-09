@@ -1,0 +1,5 @@
+# 9 Dec 2026 — Double hamburger toggle fixed
+- The hamburger menu did nothing on a real phone: TWO click handlers were attached to the same button — one in assets/app.js and one in assets/redesign.js — each toggling the menu open/closed. One tap opened it and immediately closed it again, so nothing visibly happened. (It worked briefly while app.js was broken by the merge conflict, because only the redesign.js handler was running then.)
+- Fixed by removing the duplicate handler from app.js. redesign.js is now the single owner of the hamburger toggle (it also handles focus and the menu position).
+- Also removed the FORM link injection added to redesign.js earlier today: app.js already inserts the FORM link into the desktop nav, mobile menu and footer itself (before Minimal), so the redesign.js copy was redundant dead code.
+- Bumped the cache-busters on the homepage and the FORM page only (app.js?v=20261209-toggle-fix, redesign.js?v=20261209-toggle-fix) so they pick the fixed files up immediately; other pages load the same files and pick them up as their short cache expires.
