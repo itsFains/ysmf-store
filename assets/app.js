@@ -229,8 +229,6 @@
     }
   });
 
-  const toggle=$('[data-menu-toggle]'), menu=$('[data-mobile-menu]');
-  if(toggle&&menu) toggle.addEventListener('click',()=>{const o=menu.classList.toggle('open');document.body.classList.toggle('menu-open',o);toggle.setAttribute('aria-expanded',String(o));});
 
   const mobileCollectionsToggle = $('[data-mobile-collections-toggle]');
   const mobileCollectionsMenu = $('[data-mobile-collections-menu]');
