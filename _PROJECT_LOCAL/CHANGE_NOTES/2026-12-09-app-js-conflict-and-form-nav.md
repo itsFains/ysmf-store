@@ -1,0 +1,5 @@
+# 9 Dec 2026 — app.js merge conflict fixed, FORM added to navigation
+- assets/app.js contained the same unresolved merge conflict as the homepage (<<<<<<< HEAD ... >>>>>>> 76bed015) in two places. It is a JavaScript syntax error, so the whole shop script failed to run and no product grids loaded anywhere — homepage, shop, collection pages and the FORM page all showed no products. Fourth Wall itself was fine the whole time.
+- Resolved by keeping the HEAD side in both places (the FORM-ready version). No other code changed in app.js.
+- FORM was missing from the site navigation entirely, so assets/redesign.js now adds a FORM link after Midnight Luxe in the desktop navigation and in the mobile menu's Discover the collections section, on every page. The header is duplicated across every page, so the link is added by script instead of editing each file.
+- Bumped the cache-busters on the homepage and the FORM page only (app.js?v=20261209-app-fix, redesign.js?v=20261209-form-nav) so they pick the fixed files up immediately; other pages load the same files and pick them up as their short cache expires.
