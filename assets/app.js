@@ -373,10 +373,16 @@
     const minimal=cfg.minimalCollectionSlug||'ysmf-minimal';
     const midnight=cfg.midnightLuxeCollectionSlug||'ysmf-midnight-luxe-winter-2026';
     const softSlug=cfg.softerSideCollectionSlug||'ysmf-softer-side';
+<<<<<<< HEAD
     const form=cfg.formCollectionSlug||'form';
     if(kind==='clothing') {
       const lists=await Promise.all([fetchCollection(minimal),fetchCollection(midnight),fetchCollection(softSlug),fetchCollection(form)]);
       const labels=['minimal','midnight','soft','form'];
+=======
+    if(kind==='clothing') {
+      const lists=await Promise.all([fetchCollection(minimal),fetchCollection(midnight),fetchCollection(softSlug)]);
+      const labels=['minimal','midnight','soft'];
+>>>>>>> 76bed015f59a9e1c99c5752e818851d2ad97ecc6
       const seen=new Map();
       lists.forEach((x,i)=>x.results.forEach(pr=>{const k=pr.id||pr.slug;if(!seen.has(k))seen.set(k,{...pr,_collection:labels[i]});}));
       return [...seen.values()];
@@ -387,7 +393,11 @@
       lists.flatMap(x=>x.results).forEach(pr=>{const k=pr.id||pr.slug;if(!seen.has(k))seen.set(k,pr);});
       return [...seen.values()].filter(softProduct);
     }
+<<<<<<< HEAD
     const slug=({minimal,midnight,form,signature:cfg.signatureCollectionSlug})[kind]||kind;
+=======
+    const slug=({minimal,midnight,signature:cfg.signatureCollectionSlug})[kind]||kind;
+>>>>>>> 76bed015f59a9e1c99c5752e818851d2ad97ecc6
     const data=await fetchCollection(slug);
     return data.results;
   }
