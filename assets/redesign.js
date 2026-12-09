@@ -12,7 +12,8 @@
     if(returnFocus)toggle.focus();
   }
   toggle?.addEventListener('click',()=>{
-    const open=menu.classList.contains('open');toggle.setAttribute('aria-label',open?'Close menu':'Open menu');
+    const open=menu.classList.toggle('open');document.body.classList.toggle('menu-open',open);
+    toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close menu':'Open menu');
     if(open){menu.style.top=`${header.getBoundingClientRect().bottom}px`;focusable(menu)[0]?.focus();}
   });
   menu?.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
