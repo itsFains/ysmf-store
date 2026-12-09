@@ -32,23 +32,6 @@
     if(e.shiftKey&&(document.activeElement===first||!items.includes(document.activeElement))){e.preventDefault();last.focus();}
     else if(!e.shiftKey&&(document.activeElement===last||!items.includes(document.activeElement))){e.preventDefault();first.focus();}
   });
-  // FORM collection link in the navigation (9 Dec 2026). The header is
-  // duplicated across every page, so the link is added here instead of
-  // editing each file. Runs on every page that loads this script.
-  const desktopNav=document.querySelector('.desktop-nav');
-  const desktopMidnight=desktopNav?.querySelector('a[href="/midnight-luxe/"]');
-  if(desktopNav&&desktopMidnight&&!desktopNav.querySelector('a[href="/form/"]')){
-    const formLink=document.createElement('a');
-    formLink.setAttribute('data-nav-link','');formLink.href='/form/';formLink.textContent='FORM';
-    desktopMidnight.after(formLink);
-  }
-  const mobileMenu=document.querySelector('[data-mobile-menu]');
-  const mobileMidnight=mobileMenu?.querySelector('a[href="/midnight-luxe/"]');
-  if(mobileMenu&&mobileMidnight&&!mobileMenu.querySelector('a[href="/form/"]')){
-    const formLink=document.createElement('a');
-    formLink.href='/form/';formLink.textContent='FORM';
-    mobileMidnight.after(formLink);
-  }
   // An old campaign link now resolves to the dedicated Softer Side page.
   if(location.pathname==='/minimal/'&&location.hash==='#softer-side')document.getElementById('softer-side')?.scrollIntoView();
 })();
