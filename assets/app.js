@@ -141,6 +141,17 @@
 
   enhanceStoreChrome();
 
+  // FORM launch: shared links across existing page templates.
+  document.querySelectorAll('.desktop-nav, [data-mobile-menu], .footer nav[aria-label="Shop collections"]').forEach(nav=>{
+    if(nav.querySelector('a[href="/form/"]'))return;
+    const minimal=nav.querySelector('a[href="/minimal/"]');
+    const link=document.createElement('a');link.href='/form/';link.textContent='FORM';link.setAttribute('data-nav-link','');
+    if(location.pathname==='/form/')link.setAttribute('aria-current','page');
+    if(minimal)minimal.before(link);else nav.append(link);
+  });
+  const formFilter=document.querySelector('select[name="collection"]');
+  if(formFilter&&!formFilter.querySelector('option[value="form"]')){const option=document.createElement('option');option.value='form';option.textContent='FORM';formFilter.append(option);}
+
   // Navigation / collection dropdowns / prelaunch
   const teaser = $('[data-minimal-teaser]'); if (teaser && !cfg.showMinimalTeaserOnHome) teaser.hidden = true;
   const normalizePath = (p='') => {
@@ -357,17 +368,28 @@
     })().catch(error=>{collectionCache.delete(slug);throw error;}));
     return collectionCache.get(slug);
   }
-  const softProduct = product => /softer[ -]?side|pigment|lavender|sky blue|bubblegum|sage|bay printed|beige/i.test(product.name||'');
+  const softProduct = product => /softer[ -]?side|pigment|lavender|sky blue|bubblegum|sage|bay printed|beige|mint|light pink|pale pink/i.test(product.name||'');
   async function collectionProducts(kind) {
     const minimal=cfg.minimalCollectionSlug||'ysmf-minimal';
     const midnight=cfg.midnightLuxeCollectionSlug||'ysmf-midnight-luxe-winter-2026';
+    const softSlug=cfg.softerSideCollectionSlug||'ysmf-softer-side';
+    const form=cfg.formCollectionSlug||'form';
     if(kind==='clothing') {
-      const lists=await Promise.all([fetchCollection(minimal),fetchCollection(midnight)]);
-      return [...new Map(lists.flatMap((x,i)=>x.results.map(p=>({...p,_collection:i===0?'minimal':'midnight'}))).map(p=>[p.id||p.slug,p])).values()];
+      const lists=await Promise.all([fetchCollection(minimal),fetchCollection(midnight),fetchCollection(softSlug),fetchCollection(form)]);
+      const labels=['minimal','midnight','soft','form'];
+      const seen=new Map();
+      lists.forEach((x,i)=>x.results.forEach(pr=>{const k=pr.id||pr.slug;if(!seen.has(k))seen.set(k,{...pr,_collection:labels[i]});}));
+      return [...seen.values()];
     }
-    const slug=({minimal,soft:minimal,midnight,signature:cfg.signatureCollectionSlug})[kind]||kind;
+    if(kind==='soft') {
+      const lists=await Promise.all([fetchCollection(minimal),fetchCollection(softSlug)]);
+      const seen=new Map();
+      lists.flatMap(x=>x.results).forEach(pr=>{const k=pr.id||pr.slug;if(!seen.has(k))seen.set(k,pr);});
+      return [...seen.values()].filter(softProduct);
+    }
+    const slug=({minimal,midnight,form,signature:cfg.signatureCollectionSlug})[kind]||kind;
     const data=await fetchCollection(slug);
-    return kind==='soft'?data.results.filter(softProduct):data.results;
+    return data.results;
   }
   function category(name='') {
     const n=name.toLowerCase();
@@ -441,7 +463,7 @@
     function readState(){
       const params=new URLSearchParams(location.search);
       selected=['all','hoodie','tee','windbreaker','jogger','headwear'].includes(params.get('category'))?params.get('category'):'all';
-      collection.value=['clothing','minimal','soft','midnight'].includes(params.get('collection'))?params.get('collection'):'clothing';
+      collection.value=['clothing','minimal','soft','midnight','form'].includes(params.get('collection'))?params.get('collection'):'clothing';
       sort.value=['featured','price-low','price-high','name'].includes(params.get('sort'))?params.get('sort'):'featured';
       search.value=params.get('q')||'';
     }
@@ -449,6 +471,7 @@
       if(failed)return;
       const needle=search.value.trim().toLowerCase();
       let visible=products.filter(p=>productCategoryMatch(p,selected));
+      if(collection.value==='form')visible=visible.filter(p=>p._collection==='form');
       if(collection.value==='minimal')visible=visible.filter(p=>p._collection==='minimal');
       if(collection.value==='midnight')visible=visible.filter(p=>p._collection==='midnight');
       if(collection.value==='soft')visible=visible.filter(softProduct);

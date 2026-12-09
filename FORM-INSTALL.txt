@@ -1,0 +1,1 @@
+Not published. Merge these changed files into the current ysmf-store repository, then commit and push using GitHub Desktop. Keep the current imagery and all unchanged files. Do not replace the complete site with the older uploaded ZIP. After GitHub Pages finishes, test /form/, Shop > FORM, mobile navigation, size selection and bag. Project notes remain local under _PROJECT_LOCAL.
